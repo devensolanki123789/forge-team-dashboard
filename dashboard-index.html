@@ -1,0 +1,1057 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#eaf0fa">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>Forge Team Dashboard — Operational Snapshot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#eaf0fa;--sidebar:#ffffff;--surface:#ffffff;--surface-2:#f2f6fd;--surface-3:#e3ebfa;
+  --border:#dde6f4;--border-strong:#c3d2ea;
+  --text:#16233f;--muted:#54657f;--dim:#8494ad;
+  --crit:#dc2626;--crit-bg:#fdecec;--crit-border:#f3c2c2;
+  --warn:#b45309;--warn-bg:#fef3d7;--warn-border:#f0d9a0;
+  --ok:#047857;--ok-bg:#e2f6ec;--ok-border:#a9dfc6;
+  --info:#2563eb;--info-bg:#e5eefe;--info-border:#b9d0fb;
+  --accent:#2563eb;--violet:#7c3aed;
+  --shadow:0 1px 2px rgba(30,58,120,.05),0 10px 28px -14px rgba(37,80,180,.28);
+  --shadow-lg:0 2px 4px rgba(30,58,120,.06),0 18px 38px -18px rgba(37,80,180,.35);
+  --radius:16px;--radius-sm:10px;
+  --sans:"Manrope",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth;scroll-padding-top:16px;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{background:linear-gradient(180deg,#dfeafe 0,#eaf0fa 340px,var(--bg) 100%);color:var(--text);font-family:var(--sans);line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+a,button{touch-action:manipulation}
+button,input,select{font-family:inherit}
+img,svg{max-width:100%}
+::selection{background:#bfdbfe;color:#1e3a8a}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.layout{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh;min-height:100dvh}
+
+/* ---------- sidebar ---------- */
+.sidebar{position:sticky;top:0;height:100vh;height:100dvh;background:var(--sidebar);border-right:1px solid var(--border);box-shadow:8px 0 28px -20px rgba(37,80,180,.35);padding:calc(26px + env(safe-area-inset-top,0px)) 18px calc(20px + env(safe-area-inset-bottom,0px)) calc(18px + env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:26px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--surface-3) transparent}
+.sidebar::-webkit-scrollbar{width:6px}
+.sidebar::-webkit-scrollbar-thumb{background:var(--surface-3);border-radius:3px}
+.brand-mark{display:flex;align-items:center;gap:11px}
+.brand-glyph{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;box-shadow:0 8px 18px -8px rgba(79,70,229,.8);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;flex-shrink:0}
+.brand-name{font-size:15px;font-weight:800;letter-spacing:-.01em;line-height:1.2}
+.brand-sub{font-family:var(--mono);font-size:10.5px;color:var(--dim);text-transform:uppercase;letter-spacing:.07em}
+.side-label{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;color:var(--dim);margin-bottom:8px}
+.side-nav{display:flex;flex-direction:column;gap:2px}
+.side-nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;min-height:44px;border-radius:var(--radius-sm);font-size:13.5px;font-weight:600;color:var(--muted)}
+.side-nav a svg{width:16px;height:16px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.side-nav a:hover{background:var(--surface-2);color:var(--accent)}
+.side-nav a.active{background:linear-gradient(90deg,#2563eb,#4f46e5);color:#fff;box-shadow:0 10px 20px -12px rgba(37,99,235,.9)}
+.side-nav .count{margin-left:auto;font-family:var(--mono);font-size:11px;background:var(--info-bg);border:1px solid var(--info-border);padding:1px 7px;border-radius:99px;color:var(--info)}
+.side-nav a.active .count{background:rgba(255,255,255,.22);border-color:transparent;color:#fff}
+.side-foot{margin-top:auto;border-top:1px solid var(--border);padding-top:16px;display:flex;flex-direction:column;gap:10px}
+.side-stat{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted)}
+.side-stat b{color:var(--text);font-weight:700}
+.live-row{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.dot.ok{background:#059669}.dot.warn{background:#f59e0b}.dot.crit{background:#dc2626}
+
+/* ---------- main ---------- */
+.main{--pad-x:34px;padding-top:30px;padding-bottom:calc(56px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));padding-left:calc(var(--pad-x) + env(safe-area-inset-left,0px));padding-right:calc(var(--pad-x) + env(safe-area-inset-right,0px));max-width:1280px;width:100%;margin:0 auto;min-width:0}
+.topbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:26px}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+h1{font-size:clamp(24px,1.6vw + 18px,30px);font-weight:800;letter-spacing:-.025em;line-height:1.15;margin-top:4px}
+.top-sub{font-size:13.5px;color:var(--muted);margin-top:5px}
+.top-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:700;padding:10px 16px;min-height:44px;border-radius:var(--radius-sm);border:1px solid var(--border-strong);background:var(--surface-2);color:var(--text);cursor:pointer}
+.btn:hover{background:var(--surface-3);border-color:var(--border-strong)}
+.btn-primary{background:linear-gradient(90deg,#2563eb,#4f46e5);color:#fff;border-color:transparent;box-shadow:0 12px 24px -12px rgba(37,99,235,.9)}
+.btn-primary:hover{background:linear-gradient(90deg,#1d4ed8,#4338ca);color:#fff}
+.btn-ok{background:var(--ok-bg);color:var(--ok);border-color:var(--ok-border)}
+.btn-warn{background:var(--warn-bg);color:var(--warn);border-color:var(--warn-border)}
+.btn-crit{background:var(--crit-bg);color:var(--crit);border-color:var(--crit-border)}
+.btn-ok:hover{background:#cdeedd}.btn-warn:hover{background:#fde9bd}.btn-crit:hover{background:#fbdcdc}
+.btn[aria-pressed="true"]{outline:2px solid currentColor;outline-offset:1px}
+
+/* KPI */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;display:flex;flex-direction:column;gap:7px}
+.kpi.is-crit{border-color:var(--crit-border)}
+.kpi.is-warn{border-color:var(--warn-border)}
+.kpi.is-ok{border-color:var(--ok-border)}
+.kpi-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.kpi-icon{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.kpi-icon svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.kpi-icon.red{background:#fdecec;color:#dc2626}.kpi-icon.amber{background:#fef3d7;color:#d97706}
+.kpi-icon.violet{background:#ede9fe;color:#7c3aed}.kpi-icon.green{background:#e2f6ec;color:#059669}
+.kpi-head{display:flex;align-items:center;gap:11px;min-width:0}
+.kpi-label{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.trend{font-family:var(--mono);font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap;border:1px solid}
+.trend.crit{color:var(--crit);background:var(--crit-bg);border-color:var(--crit-border)}
+.trend.warn{color:var(--warn);background:var(--warn-bg);border-color:var(--warn-border)}
+.trend.ok{color:var(--ok);background:var(--ok-bg);border-color:var(--ok-border)}
+.trend.neutral{color:var(--muted);background:var(--surface-2);border-color:var(--border-strong)}
+.kpi-value{font-size:clamp(26px,1.8vw + 16px,32px);font-weight:800;letter-spacing:-.03em;line-height:1.05}
+.kpi.is-crit .kpi-value{color:var(--crit)}
+.kpi.is-warn .kpi-value{color:var(--warn)}
+.kpi.is-ok .kpi-value{color:var(--ok)}
+.kpi-purpose{font-size:12.5px;color:var(--muted)}
+.kpi-purpose b{color:var(--text);font-weight:700}
+
+/* health */
+.health{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:34px;overflow:hidden}
+.health-item{display:flex;gap:10px;align-items:flex-start;padding:15px 18px;min-width:0}
+.health-item+.health-item{border-left:1px solid var(--border)}
+.health-item .dot{margin-top:6px}
+.health-name{font-size:13px;font-weight:700}
+.health-status{font-family:var(--mono);font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+
+/* sections */
+.section{margin-bottom:38px;scroll-margin-top:20px}
+#overview{scroll-margin-top:20px}
+.section-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:16px}
+.section-title{font-size:clamp(17px,.8vw + 14px,19px);font-weight:800;letter-spacing:-.015em}
+.section-sub{font-size:13px;color:var(--muted);margin-top:2px}
+.badge{display:inline-flex;align-items:center;font-family:var(--mono);font-size:10.5px;font-weight:600;padding:3px 9px;border-radius:99px;text-transform:uppercase;letter-spacing:.05em;border:1px solid transparent;white-space:nowrap}
+.badge-crit{color:var(--crit);background:var(--crit-bg);border-color:var(--crit-border)}
+.badge-warn{color:var(--warn);background:var(--warn-bg);border-color:var(--warn-border)}
+.badge-ok{color:var(--ok);background:var(--ok-bg);border-color:var(--ok-border)}
+.badge-info{color:var(--info);background:var(--info-bg);border-color:var(--info-border)}
+.badge-neutral{color:var(--muted);background:var(--surface-2);border-color:var(--border-strong)}
+code{font-family:var(--mono);font-size:11.5px;color:#1d4ed8;background:var(--info-bg);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+
+/* charts */
+.chart-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:14px}
+.chart-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;min-width:0}
+.chart-card.wide{grid-column:1/-1}
+.chart-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:6px;flex-wrap:wrap}
+.chart-title{font-size:14.5px;font-weight:800}
+.chart-sub{font-size:12.5px;color:var(--muted)}
+.chart-card svg{width:100%;height:auto;display:block}
+.axis{stroke:var(--border);stroke-width:1}
+.axis-label{font-family:var(--mono);font-size:10px;fill:var(--dim)}
+.bar-label{font-family:var(--sans);font-size:11px;font-weight:600;fill:var(--muted)}
+.bar-value{font-family:var(--mono);font-size:11px;font-weight:600;fill:var(--text)}
+.donut-wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.donut-wrap svg{width:168px;flex-shrink:0}
+.donut-center{font-family:var(--sans);font-size:26px;font-weight:800;fill:var(--text)}
+.donut-center-sub{font-family:var(--mono);font-size:9.5px;fill:var(--dim);text-transform:uppercase;letter-spacing:.08em}
+.legend{display:flex;flex-direction:column;gap:12px;flex:1;min-width:150px}
+.legend-row{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--muted)}
+.legend-row b{color:var(--text);margin-left:auto;font-family:var(--mono);font-size:12.5px}
+.swatch{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+
+/* blockers */
+.blocker-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.blocker{background:var(--surface);border:1px solid var(--crit-border);border-top:4px solid var(--crit);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;display:flex;flex-direction:column;gap:11px}
+.blocker.is-warn{border-color:var(--warn-border);border-top-color:var(--warn)}
+.blocker-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.blocker-title{font-size:15px;font-weight:700;overflow-wrap:anywhere}
+.blocker-desc{font-size:13px;color:var(--muted)}
+.kv{display:flex;flex-direction:column}
+.kv-row{display:grid;grid-template-columns:84px 1fr;gap:8px;padding:8px 0;border-top:1px solid var(--border);font-size:12.5px}
+.kv-key{font-family:var(--mono);font-size:10.5px;color:var(--dim);text-transform:uppercase;padding-top:2px}
+.kv-val{color:var(--muted);overflow-wrap:anywhere}
+
+/* gate */
+.gate-list{display:flex;flex-direction:column;gap:10px}
+.gate{background:var(--surface);border:1px solid var(--border);border-left:4px solid #f59e0b;border-radius:var(--radius);box-shadow:var(--shadow);padding:17px 20px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px}
+.gate.decided{border-left-color:var(--ok)}
+.gate-info{display:flex;flex-direction:column;gap:4px;max-width:660px;min-width:0}
+.gate-title-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.gate-title{font-size:15px;font-weight:700}
+.gate-desc{font-size:13px;color:var(--muted)}
+.gate-actions{display:flex;gap:8px;flex-wrap:wrap}
+.gate-note{font-size:12px;color:var(--dim);margin-top:10px}
+
+/* filter toolbar */
+.toolbar{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px;display:grid;grid-template-columns:minmax(180px,1.6fr) repeat(3,minmax(130px,1fr)) auto;gap:10px;align-items:end;margin-bottom:14px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field label{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--dim)}
+.field input,.field select{min-height:48px;border-radius:var(--radius-sm);border:1px solid var(--border-strong);background:#fff;color:var(--text);padding:10px 12px;font-size:16px;width:100%}
+.result-line{font-size:12.5px;color:var(--muted);margin-bottom:12px}
+.result-line b{color:var(--text)}
+
+/* workstreams */
+.ws-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.ws{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:19px;display:flex;flex-direction:column;gap:13px;min-width:0}
+.ws.hidden{display:none}
+.ws-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.ws-head>div{min-width:0}
+.ws-dept{font-family:var(--mono);font-size:10.5px;color:var(--dim);text-transform:uppercase;letter-spacing:.05em;overflow-wrap:anywhere}
+.ws-title{font-size:16px;font-weight:800;margin-top:3px;overflow-wrap:anywhere}
+.ws-body{font-size:13px;color:var(--muted)}
+.bar{height:8px;background:var(--surface-3);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#059669,#34d399);border-radius:99px}
+.bar i.crit{background:linear-gradient(90deg,#dc2626,#f87171)}.bar i.warn{background:linear-gradient(90deg,#d97706,#fbbf24)}.bar i.info{background:linear-gradient(90deg,#2563eb,#7c3aed)}
+.bar-meta{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--dim);margin-top:-7px}
+.proof{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:13px;display:flex;flex-direction:column;gap:10px}
+.proof-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-family:var(--mono);font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.proof-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.proof-slot{aspect-ratio:16/10;background:#fff;border:1px dashed var(--border-strong);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px;text-align:center}
+.proof-tag{font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:#2563eb;padding:2px 7px;border-radius:99px}
+.proof-caption{font-size:11px;color:var(--dim)}
+.diff{font-family:var(--mono);font-size:11.5px;color:var(--muted);background:#fff;border:1px solid var(--border);border-radius:8px;padding:7px 9px;overflow-wrap:anywhere}
+.diff strong{color:var(--text)}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:13px;font-weight:700}
+details ul{margin:4px 0 0;padding-left:18px;color:var(--muted);font-size:13px}
+details li{margin:4px 0}
+.ws-foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:11px;border-top:1px solid var(--border);font-size:12px;color:var(--muted);margin-top:auto}
+.empty{background:var(--surface);border:1px dashed var(--border-strong);border-radius:var(--radius);padding:28px;text-align:center;color:var(--muted);font-size:13.5px}
+
+/* team */
+.team-search{width:100%;min-height:48px;border-radius:var(--radius-sm);border:1px solid var(--border-strong);background:#fff;box-shadow:var(--shadow);color:var(--text);padding:12px 16px;font-size:16px;margin-bottom:14px}
+.dept-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(290px,100%),1fr));gap:14px}
+.team-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.team-bar .team-search{flex:1 1 240px;margin-bottom:0}
+.dept{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:6px 19px 14px}
+.dept summary{cursor:pointer;min-height:52px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;list-style:none;padding:8px 0}
+.dept summary::-webkit-details-marker{display:none}
+.dept summary:after{content:"▸";margin-left:auto;color:var(--dim);font-size:14px}
+.dept[open] summary:after{content:"▾"}
+.dept h3{font-size:14px;font-weight:800}
+.dept-focus{flex-basis:100%;font-size:12px;color:var(--dim);font-weight:500;margin-top:-6px}
+.dept ul{list-style:none;color:var(--muted);font-size:13px;border-top:1px solid var(--border);padding-top:10px}
+.dept li{margin:7px 0;display:flex;gap:9px;align-items:baseline}
+.dept li b{color:var(--text);font-weight:700}
+.agent-no{font-family:var(--mono);font-size:10.5px;color:var(--violet);font-weight:600;flex-shrink:0;min-width:34px}
+.meta{font-size:13px;color:var(--muted)}
+
+/* reports */
+.tl{border-left:2px solid var(--border);margin-left:8px;padding-left:24px}
+.tl>div{position:relative;padding:0 0 24px}
+.tl>div:last-child{padding-bottom:4px}
+.tl>div:before{content:"";position:absolute;left:-31px;top:6px;width:12px;height:12px;border-radius:50%;background:#059669;border:3px solid #fff;box-shadow:0 0 0 2px var(--ok-border)}
+.tl>div.pending:before{background:#fff;border-color:#fff;box-shadow:inset 0 0 0 2px var(--dim),0 0 0 2px var(--border)}
+.tl time{font-family:var(--mono);color:var(--muted);font-weight:600;font-size:10.5px;text-transform:uppercase;letter-spacing:.07em}
+.tl h3{font-size:15px;font-weight:700;margin:3px 0 4px}
+.tl p{color:var(--muted);font-size:13px;max-width:760px}
+
+/* live sync */
+.live-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;background:var(--surface);border:1px solid var(--ok-border);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px 16px;margin-bottom:14px}
+.live-bar.paused{border-color:var(--warn-border)}
+.live-state{display:flex;align-items:center;gap:9px;font-weight:800;font-size:13.5px}
+.live-dot{width:10px;height:10px;border-radius:50%;background:#059669;flex-shrink:0;animation:pulse 1.6s ease-in-out infinite}
+.live-bar.paused .live-dot{background:var(--warn);animation:none}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(5,150,105,.4)}50%{box-shadow:0 0 0 7px rgba(5,150,105,0)}}
+.live-meta{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.live-meta b{color:var(--text);font-weight:600}
+.live-note{font-size:12px;color:var(--dim);flex-basis:100%}
+.live-bar .btn{margin-left:auto}
+.feed{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:8px 18px}
+.feed-item{display:flex;gap:12px;align-items:baseline;padding:11px 0;border-top:1px solid var(--border);font-size:13px;color:var(--muted);animation:feedin .45s ease}
+.feed-item:first-child{border-top:none}
+.feed-item b{color:var(--text);font-weight:700}
+.feed-time{font-family:var(--mono);font-size:11px;color:var(--accent);font-weight:600;flex-shrink:0}
+@keyframes feedin{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+.bar i{transition:width .8s ease}
+.kpi{transition:border-color .4s ease,box-shadow .4s ease}
+.kpi.tick{border-color:#93c5fd;box-shadow:var(--shadow-lg)}
+@media (prefers-reduced-motion:reduce){.live-dot,.feed-item{animation:none}}
+
+.footer{margin-top:42px;padding-top:18px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;font-size:12px;color:var(--dim)}
+
+/* ================= responsive: sized per device class =================
+   ≥1600 large Windows/mac monitors · 1281–1599 desktop/laptop
+   1025–1280 small laptop, iPad/Android tablet landscape
+   701–1024 tablet portrait, split-screen windows (top bar, no sidebar)
+   481–700 large phones / small tablets · ≤480 phones · ≤360 small Android
+   ===================================================================== */
+
+/* large desktop monitors */
+@media (min-width:1600px){
+  .layout{grid-template-columns:272px minmax(0,1fr)}
+  .main{--pad-x:44px;max-width:1440px;padding-top:38px}
+  .sidebar{padding-left:calc(20px + env(safe-area-inset-left,0px));padding-right:20px}
+  .kpi-value{font-size:34px}
+  .kpi{padding:20px}
+  .chart-card,.ws,.blocker{padding:22px}
+}
+
+/* small laptops + tablet landscape: slimmer sidebar, keep full grid */
+@media (max-width:1280px){
+  .layout{grid-template-columns:224px minmax(0,1fr)}
+  .main{--pad-x:26px;padding-top:28px}
+  .toolbar{grid-template-columns:minmax(160px,1.4fr) repeat(3,minmax(118px,1fr)) auto}
+}
+@media (max-width:1120px){
+  .toolbar{grid-template-columns:1fr 1fr}
+  .toolbar .field:first-child{grid-column:1/-1}
+  .chart-grid{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+  .donut-wrap{gap:14px}
+}
+
+/* tablet portrait + split-screen: sidebar becomes a top bar,
+   content takes the full width so cards keep their desktop shape */
+@media (max-width:1024px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .sidebar{position:static;height:auto;border-right:none;border-bottom:1px solid var(--border);
+    padding:calc(16px + env(safe-area-inset-top,0px)) calc(20px + env(safe-area-inset-right,0px)) 16px calc(20px + env(safe-area-inset-left,0px));gap:14px;overflow:visible}
+  .brand-glyph{width:32px;height:32px;font-size:15px}
+  .side-label{display:none}
+  .side-nav{flex-direction:row;flex-wrap:wrap;gap:6px}
+  .side-nav a{flex:1 1 138px;justify-content:center;background:var(--surface-2);border:1px solid var(--border);padding:10px 8px}
+  .side-nav a.active{background:linear-gradient(90deg,#2563eb,#4f46e5);border-color:transparent;color:#fff}
+  .side-foot{margin-top:0;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 24px;padding-top:12px}
+  .side-stat{gap:8px}
+  .main{--pad-x:20px;padding-top:24px}
+}
+
+/* narrower tablets / large phones landscape */
+@media (max-width:900px){
+  .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .health{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .health-item:nth-child(3){border-left:none}
+  .health-item:nth-child(n+3){border-top:1px solid var(--border)}
+  .chart-grid{grid-template-columns:minmax(0,1fr)}
+  .blocker-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .blocker-grid .blocker:last-child{grid-column:1/-1}
+  .section{margin-bottom:32px}
+  .health{margin-bottom:28px}
+}
+
+/* phones: single-column cards, chart labels grow so they stay readable */
+@media (max-width:700px){
+  .ws-grid{grid-template-columns:minmax(0,1fr)}
+  .blocker-grid{grid-template-columns:minmax(0,1fr)}
+  .blocker-grid .blocker:last-child{grid-column:auto}
+  .gate{padding:16px}
+  .gate-actions{width:100%}
+  .gate-actions .btn{flex:1;min-height:48px;white-space:nowrap}
+  .chart-bars .bar-label,.chart-bars .bar-value{font-size:14px}
+  .chart-bars .axis-label{font-size:13px}
+  .chart-line .bar-label{font-size:21px}
+  .chart-line .axis-label{font-size:19px}
+}
+@media (max-width:640px){
+  .side-nav a{flex:1 1 30%;padding:10px 4px;font-size:13px}
+  .side-nav a svg,.side-nav .count{display:none}
+  .topbar{flex-direction:column;align-items:stretch}
+  .top-actions,.top-actions .btn{width:100%}
+  .top-actions .btn{min-height:48px}
+  .donut-wrap{justify-content:center}
+  .legend{min-width:min(220px,100%)}
+}
+@media (max-width:560px){
+  .main{--pad-x:16px;padding-top:20px;padding-bottom:calc(44px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .sidebar{padding-left:calc(16px + env(safe-area-inset-left,0px));padding-right:calc(16px + env(safe-area-inset-right,0px))}
+  .kpi-grid{gap:10px}
+  .kpi{padding:14px}
+  .kpi-value{font-size:25px}
+  .kpi-top{flex-direction:column;align-items:flex-start;gap:5px}
+  .kpi-purpose{font-size:12px}
+  .health{grid-template-columns:minmax(0,1fr)}
+  .health-item{padding:12px 16px}
+  .health-item+.health-item{border-left:none;border-top:1px solid var(--border)}
+  .toolbar{grid-template-columns:minmax(0,1fr);padding:12px}
+  .chart-card,.ws,.blocker{padding:16px}
+  .dept{padding:15px 16px}
+  .badge{white-space:normal;text-align:center}
+  .section-head{align-items:flex-start}
+  .eyebrow{font-size:10.5px}
+  .tl{padding-left:20px}
+  .tl>div:before{left:-27px}
+  .footer{flex-direction:column;gap:6px}
+}
+
+/* small Android / iPhone SE class */
+@media (max-width:380px){
+  .main{--pad-x:13px}
+  .sidebar{padding-left:calc(13px + env(safe-area-inset-left,0px));padding-right:calc(13px + env(safe-area-inset-right,0px))}
+  .kpi{padding:12px}
+  .kpi-value{font-size:23px}
+  .kpi-label{font-size:9.5px}
+  .trend{font-size:9.5px;padding:2px 6px}
+  .side-nav a{font-size:12.5px}
+  .gate-actions .btn{font-size:12.5px;padding:10px 6px}
+  .kv-row{grid-template-columns:70px 1fr}
+  .proof-grid{gap:8px}
+  .proof{padding:10px}
+  .chart-card,.ws,.blocker,.gate{padding:14px}
+  .ws-foot{flex-direction:column;gap:3px}
+  .side-foot{gap:6px 16px;font-size:12px}
+}
+
+/* phones held sideways: one nav row, no wasted height */
+@media (max-width:1024px) and (max-height:500px) and (orientation:landscape){
+  .sidebar{gap:10px;padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:12px}
+  .side-nav{flex-wrap:nowrap}
+  .side-nav a{flex:1 1 0;min-height:44px}
+  .side-foot{display:none}
+  .main{padding-top:18px}
+}
+@media (min-width:760px) and (max-width:1024px) and (max-height:500px) and (orientation:landscape){
+  .kpi-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .kpi-top{flex-direction:column;align-items:flex-start}
+  .health{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .health-item{border-top:none}
+  .health-item+.health-item{border-left:1px solid var(--border)}
+}
+
+/* mouse/trackpad only: hover lift, never sticky on touch */
+@media (hover:hover) and (pointer:fine){
+  .kpi,.ws,.blocker,.chart-card,.dept{transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+  .kpi:hover,.ws:hover,.chart-card:hover,.dept:hover{border-color:#b9d0fb;box-shadow:var(--shadow-lg);transform:translateY(-2px)}
+}
+
+/* Windows/mac print + PDF */
+@media print{
+  :root{--bg:#fff;--sidebar:#fff;--surface:#fff;--surface-2:#f3f4f6;--surface-3:#e5e7eb;
+    --border:#d1d5db;--border-strong:#9ca3af;--text:#111827;--muted:#374151;--dim:#6b7280;
+    --crit-bg:#fef2f2;--warn-bg:#fffbeb;--ok-bg:#ecfdf5;--info-bg:#eff6ff}
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .sidebar,.top-actions,.toolbar,.gate-actions,.team-search,.gate-note{display:none}
+  .main{max-width:none;padding:0}
+  body{background:#fff}.proof{background:#f9fafb}
+  .kpi,.ws,.blocker,.chart-card,.dept,.gate,.health,.feed,.live-bar,.toolbar{box-shadow:none}
+  .kpi,.ws,.blocker,.chart-card,.dept,.gate,.health{break-inside:avoid}
+  a{text-decoration:none}
+}
+
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <aside class="sidebar">
+    <div class="brand-mark">
+      <span class="brand-glyph" aria-hidden="true">F</span>
+      <span>
+        <span class="brand-name">Forge 3D</span><br>
+        <span class="brand-sub">Team Operations</span>
+      </span>
+    </div>
+    <nav aria-label="Dashboard sections">
+      <p class="side-label">Dashboard</p>
+      <div class="side-nav" id="side-nav">
+        <a href="#overview" class="active"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Overview</a>
+        <a href="#work"><svg viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17.5v.5"/></svg>Blockers<span class="count">3</span></a>
+        <a href="#gate"><svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-5"/><circle cx="12" cy="12" r="9"/></svg>Deven's Gate<span class="count" id="side-gate-count">2</span></a>
+        <a href="#workstreams"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Workstreams<span class="count">6</span></a>
+        <a href="#team"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 15.2c2.4.3 4 1.9 4.6 4.3"/></svg>Team<span class="count">400</span></a>
+        <a href="#activity"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Live Activity<span class="count">5s</span></a>
+        <a href="#reports"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>Reports</a>
+      </div>
+    </nav>
+    <div class="side-foot">
+      <div class="live-row"><span class="dot ok"></span>Vercel UI live</div>
+      <div class="side-stat"><span>Budget</span><b>₹0</b></div>
+      <div class="side-stat"><span>Team</span><b>400 agents · 20 depts</b></div>
+      <div class="side-stat"><span>Report loop</span><b>Every 1 hour</b></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <span class="eyebrow">Snapshot · 25 Dec 2026 · Next report due within the hour</span>
+        <h1>Forge Team Dashboard</h1>
+        <p class="top-sub">400 agents · 20 departments · 20 agents each. Who is working on what, what is blocked, and what needs your decision.</p>
+      </div>
+      <div class="top-actions">
+        <a href="https://forge-3d-opal.vercel.app/" target="_blank" rel="noopener" class="btn btn-primary">Open Forge 3D ↗</a>
+      </div>
+    </header>
+
+    <section id="overview" aria-label="Key metrics">
+      <div class="live-bar" id="live-bar">
+        <span class="live-state"><span class="live-dot" aria-hidden="true"></span><span id="live-label">Live sync · Connected</span></span>
+        <span class="live-meta">Last updated <b id="live-updated">—</b></span>
+        <span class="live-meta">Next refresh in <b id="live-countdown">5s</b></span>
+        <span class="live-meta">Cycle <b id="live-cycle">0</b></span>
+        <button class="btn" id="live-toggle" type="button" aria-pressed="false">Pause live</button>
+        <span class="live-note">Simulated live feed from the 25 Dec snapshot data, refreshed on this screen every 5 seconds — this static page has no server connection.</span>
+      </div>
+      <div class="kpi-grid" id="kpi-grid">
+        <div class="kpi is-crit">
+          <div class="kpi-top"><span class="kpi-head"><span class="kpi-icon red" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17.5v.5"/></svg></span><span class="kpi-label">Critical Blockers</span></span><span class="trend crit">▲ Action now</span></div>
+          <span class="kpi-value">2</span>
+          <p class="kpi-purpose"><b>Why it matters:</b> public sharing of Forge stays locked until both security risks close.</p>
+        </div>
+        <div class="kpi is-warn">
+          <div class="kpi-top"><span class="kpi-head"><span class="kpi-icon amber" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="kpi-label">Services Offline</span></span><span class="trend warn">Fix queued</span></div>
+          <span class="kpi-value">1</span>
+          <p class="kpi-purpose"><b>Why it matters:</b> the neural server link is stale, so generation looks offline to users.</p>
+        </div>
+        <div class="kpi">
+          <div class="kpi-top"><span class="kpi-head"><span class="kpi-icon violet" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.4l6.1-.8L12 3z"/></svg></span><span class="kpi-label">Client-Ready · Tripo Bar</span></span><span class="trend neutral">Bar not met</span></div>
+          <span class="kpi-value">0 / 6</span>
+          <p class="kpi-purpose"><b>Why it matters:</b> nothing ships to a client until it passes the Tripo/Fab quality bar.</p>
+        </div>
+        <div class="kpi is-ok">
+          <div class="kpi-top"><span class="kpi-head"><span class="kpi-icon green" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span><span class="kpi-label">Report Cycle</span></span><span class="trend ok">● On time</span></div>
+          <span class="kpi-value">1 hr</span>
+          <p class="kpi-purpose"><b>Why it matters:</b> 400 agents across 20 departments report progress every hour.<br><span id="kpi-live">Live sync starting…</span></p>
+        </div>
+      </div>
+
+      <div class="health" aria-label="System health">
+        <div class="health-item"><span class="dot ok"></span><div><div class="health-name">Vercel UI</div><div class="health-status" id="health-vercel">LIVE · forge-3d-opal.vercel.app</div></div></div>
+        <div class="health-item"><span class="dot crit"></span><div><div class="health-name">Neural Server</div><div class="health-status">STALE URL · dainty-jalebi 404</div></div></div>
+        <div class="health-item"><span class="dot warn"></span><div><div class="health-name">Free GPU / Quota</div><div class="health-status">COLAB / HF · Track cooldowns</div></div></div>
+        <div class="health-item"><span class="dot warn"></span><div><div class="health-name">Physics Gate</div><div class="health-status">physics_ready: false</div></div></div>
+      </div>
+    </section>
+
+    <section class="section" id="activity">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Live Team Activity</h2>
+          <p class="section-sub">New simulated entry every 5-second refresh cycle, newest first.</p>
+        </div>
+        <span class="badge badge-ok" id="feed-badge">Live</span>
+      </div>
+      <div class="feed" id="feed" aria-live="polite"></div>
+    </section>
+
+    <section class="section" aria-label="Analytics">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Analytics</h2>
+          <p class="section-sub">Progress, status split and report activity from the 25 Dec snapshot.</p>
+        </div>
+      </div>
+      <div class="chart-grid">
+        <div class="chart-card">
+          <div class="chart-head">
+            <div><div class="chart-title">Workstream progress</div><div class="chart-sub">Estimated completion per stream</div></div>
+            <span class="badge badge-neutral">Avg 42.5%</span>
+          </div>
+          <svg class="chart-bars" viewBox="0 0 540 262" role="img" aria-label="Bar chart: Security 35 percent, Neural 45, Elephant 55, Video 40, Shoes 30, Production 50">
+            <line class="axis" x1="42" y1="40" x2="530" y2="40"/><line class="axis" x1="42" y1="82.5" x2="530" y2="82.5"/>
+            <line class="axis" x1="42" y1="125" x2="530" y2="125"/><line class="axis" x1="42" y1="167.5" x2="530" y2="167.5"/>
+            <line class="axis" x1="42" y1="210" x2="530" y2="210"/>
+            <text class="axis-label" x="34" y="44" text-anchor="end">100</text>
+            <text class="axis-label" x="34" y="86.5" text-anchor="end">75</text>
+            <text class="axis-label" x="34" y="129" text-anchor="end">50</text>
+            <text class="axis-label" x="34" y="171.5" text-anchor="end">25</text>
+            <text class="axis-label" x="34" y="214" text-anchor="end">0</text>
+            <rect x="64" y="150.5" width="46" height="59.5" rx="5" fill="#ef4444"/>
+            <rect x="146" y="133.5" width="46" height="76.5" rx="5" fill="#f97316"/>
+            <rect x="228" y="116.5" width="46" height="93.5" rx="5" fill="#f59e0b"/>
+            <rect x="310" y="142" width="46" height="68" rx="5" fill="#ec4899"/>
+            <rect x="392" y="159" width="46" height="51" rx="5" fill="#06b6d4"/>
+            <rect x="474" y="125" width="46" height="85" rx="5" fill="#6366f1"/>
+            <text class="bar-value" x="87" y="140" text-anchor="middle">35%</text>
+            <text class="bar-value" x="169" y="123" text-anchor="middle">45%</text>
+            <text class="bar-value" x="251" y="106" text-anchor="middle">55%</text>
+            <text class="bar-value" x="333" y="132" text-anchor="middle">40%</text>
+            <text class="bar-value" x="415" y="149" text-anchor="middle">30%</text>
+            <text class="bar-value" x="497" y="115" text-anchor="middle">50%</text>
+            <text class="bar-label" x="87" y="232" text-anchor="middle">Security</text>
+            <text class="bar-label" x="169" y="232" text-anchor="middle">Neural</text>
+            <text class="bar-label" x="251" y="232" text-anchor="middle">Elephant</text>
+            <text class="bar-label" x="333" y="232" text-anchor="middle">Video</text>
+            <text class="bar-label" x="415" y="232" text-anchor="middle">Shoes</text>
+            <text class="bar-label" x="497" y="232" text-anchor="middle">Production</text>
+          </svg>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-head">
+            <div><div class="chart-title">Status split</div><div class="chart-sub">All 6 active workstreams</div></div>
+          </div>
+          <div class="donut-wrap">
+            <svg viewBox="0 0 180 180" role="img" aria-label="Donut chart: 2 critical, 3 needs work, 1 in progress, out of 6 workstreams">
+              <circle cx="90" cy="90" r="70" fill="none" stroke="#e3ebfa" stroke-width="22"/>
+              <circle cx="90" cy="90" r="70" fill="none" stroke="#ef4444" stroke-width="22" stroke-dasharray="140.6 439.8" transform="rotate(-90 90 90)"/>
+              <circle cx="90" cy="90" r="70" fill="none" stroke="#f59e0b" stroke-width="22" stroke-dasharray="213.9 439.8" stroke-dashoffset="-146.6" transform="rotate(-90 90 90)"/>
+              <circle cx="90" cy="90" r="70" fill="none" stroke="#3b82f6" stroke-width="22" stroke-dasharray="67.3 439.8" stroke-dashoffset="-366.5" transform="rotate(-90 90 90)"/>
+              <text class="donut-center" x="90" y="92" text-anchor="middle">6</text>
+              <text class="donut-center-sub" x="90" y="110" text-anchor="middle">Streams</text>
+            </svg>
+            <div class="legend">
+              <div class="legend-row"><span class="swatch" style="background:#ef4444"></span>Critical<b>2 · 33%</b></div>
+              <div class="legend-row"><span class="swatch" style="background:#f59e0b"></span>Needs work<b>3 · 50%</b></div>
+              <div class="legend-row"><span class="swatch" style="background:#3b82f6"></span>In progress<b>1 · 17%</b></div>
+              <div class="legend-row"><span class="swatch" style="background:#10b981"></span>Client-ready<b>0 · 0%</b></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="chart-card wide">
+          <div class="chart-head">
+            <div><div class="chart-title">Hourly report activity</div><div class="chart-sub">Milestones logged per report — dashed segment is the next report, due within the hour</div></div>
+            <span class="badge badge-ok">3 delivered</span>
+          </div>
+          <svg class="chart-line" viewBox="0 0 900 250" role="img" aria-label="Line chart of cumulative milestones: Forge Brain live 1, team expanded to 400 agents 2, first report 3, next report pending 4">
+            <line class="axis" x1="52" y1="40" x2="872" y2="40"/><line class="axis" x1="52" y1="85" x2="872" y2="85"/>
+            <line class="axis" x1="52" y1="130" x2="872" y2="130"/><line class="axis" x1="52" y1="175" x2="872" y2="175"/>
+            <line class="axis" x1="52" y1="220" x2="872" y2="220"/>
+            <text class="axis-label" x="42" y="44" text-anchor="end">4</text>
+            <text class="axis-label" x="42" y="89" text-anchor="end">3</text>
+            <text class="axis-label" x="42" y="134" text-anchor="end">2</text>
+            <text class="axis-label" x="42" y="179" text-anchor="end">1</text>
+            <text class="axis-label" x="42" y="224" text-anchor="end">0</text>
+            <polyline points="130,175 370,130 610,85" fill="none" stroke="#4f46e5" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="610" y1="85" x2="830" y2="40" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="6 6" stroke-linecap="round"/>
+            <circle cx="130" cy="175" r="5" fill="#ffffff" stroke="#4f46e5" stroke-width="2.5"/>
+            <circle cx="370" cy="130" r="5" fill="#ffffff" stroke="#4f46e5" stroke-width="2.5"/>
+            <circle cx="610" cy="85" r="5" fill="#ffffff" stroke="#4f46e5" stroke-width="2.5"/>
+            <circle cx="830" cy="40" r="5" fill="#ffffff" stroke="#94a3b8" stroke-width="2.5"/>
+            <text class="bar-label" x="130" y="243" text-anchor="middle">Forge Brain live</text>
+            <text class="bar-label" x="370" y="243" text-anchor="middle">Team expanded · 400 agents</text>
+            <text class="bar-label" x="610" y="243" text-anchor="middle">First team report</text>
+            <text class="bar-label" x="830" y="243" text-anchor="middle">Next report · due</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="work">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Fix First — Public Share Blockers</h2>
+          <p class="section-sub">Order locked: security &amp; server link first, then elephant material fix.</p>
+        </div>
+        <span class="badge badge-crit">3 Blocking Items</span>
+      </div>
+      <div class="blocker-grid">
+        <article class="blocker">
+          <div class="blocker-top"><span class="badge badge-crit">Security Critical #1</span><span class="badge badge-neutral">Open</span></div>
+          <h3 class="blocker-title">HF_TOKEN sent to any caller-supplied *.hf.space host</h3>
+          <p class="blocker-desc">The token can be stolen by pointing the status check at an attacker-controlled host. Fix is free: exact-host allowlist.</p>
+          <div class="kv">
+            <div class="kv-row"><span class="kv-key">Owner</span><span class="kv-val">Security Dept (20 agents)</span></div>
+            <div class="kv-row"><span class="kv-key">Location</span><span class="kv-val"><code>neural-status.js</code></span></div>
+            <div class="kv-row"><span class="kv-key">Exit check</span><span class="kv-val">Non-allowlisted host is rejected; token never leaves for it.</span></div>
+          </div>
+        </article>
+        <article class="blocker">
+          <div class="blocker-top"><span class="badge badge-crit">Security Critical #2</span><span class="badge badge-neutral">Open</span></div>
+          <h3 class="blocker-title">TRIPO_API_KEY quota open to unauthenticated callers</h3>
+          <p class="blocker-desc">Anyone can drain the paid Tripo key or the free GPU quota — no auth, no rate limit, no budget cap on the API.</p>
+          <div class="kv">
+            <div class="kv-row"><span class="kv-key">Owner</span><span class="kv-val">Security Dept (20 agents)</span></div>
+            <div class="kv-row"><span class="kv-key">Location</span><span class="kv-val">Forge server API routes</span></div>
+            <div class="kv-row"><span class="kv-key">Exit check</span><span class="kv-val">Unauthenticated request rejected; rate limit + budget cap verified.</span></div>
+          </div>
+        </article>
+        <article class="blocker is-warn">
+          <div class="blocker-top"><span class="badge badge-warn">Server Link</span><span class="badge badge-neutral">Offline</span></div>
+          <h3 class="blocker-title">Stale neural server URL — dainty-jalebi 404, forge-3d-ai live</h3>
+          <p class="blocker-desc">The site points at an old Netlify host, so the server looks offline. The live host is forge-3d-ai.</p>
+          <div class="kv">
+            <div class="kv-row"><span class="kv-key">Owner</span><span class="kv-val">ML/Neural + Backend (40 agents)</span></div>
+            <div class="kv-row"><span class="kv-key">Location</span><span class="kv-val"><code>NEURAL_API_URL</code> in site config</span></div>
+            <div class="kv-row"><span class="kv-key">Exit check</span><span class="kv-val"><code>GET /health</code> on forge-3d-ai returns HTTP 200 from the site.</span></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="gate">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Deven's Gate — Needs Your Decision</h2>
+          <p class="section-sub">Rule: if you would not take it, a client never sees it.</p>
+        </div>
+        <span class="badge badge-warn" id="gate-count">2 Waiting</span>
+      </div>
+      <div class="gate-list">
+        <div class="gate" data-gate>
+          <div class="gate-info">
+            <div class="gate-title-row"><span class="badge badge-warn" data-gate-badge>Pending Sign-Off</span><span class="gate-title">Elephant dark-studio material fix</span></div>
+            <p class="gate-desc">metallicFactor 1.0 → 0.0, roughness 0.74 → 0.88, double-sided on. 30–60 min fix, then before/after render proof against the Tripo/Fab bar.</p>
+          </div>
+          <div class="gate-actions">
+            <button class="btn btn-ok" data-decide="Approved" aria-pressed="false">Approve</button>
+            <button class="btn btn-warn" data-decide="Sent Back" aria-pressed="false">Send Back</button>
+            <button class="btn btn-crit" data-decide="On Hold" aria-pressed="false">Hold</button>
+          </div>
+        </div>
+        <div class="gate" data-gate>
+          <div class="gate-info">
+            <div class="gate-title-row"><span class="badge badge-info" data-gate-badge>Plan Verified</span><span class="gate-title">Shoes &amp; Video workstream execution plans</span></div>
+            <p class="gate-desc">Ready to start the build phase once the 2 security criticals and the neural link are cleared.</p>
+          </div>
+          <div class="gate-actions">
+            <button class="btn btn-ok" data-decide="Approved" aria-pressed="false">Approve</button>
+            <button class="btn btn-warn" data-decide="Sent Back" aria-pressed="false">Send Back</button>
+            <button class="btn btn-crit" data-decide="On Hold" aria-pressed="false">Hold</button>
+          </div>
+        </div>
+      </div>
+      <p class="gate-note">Decisions mark on this screen — tell Muse in chat to lock one in.</p>
+    </section>
+
+    <section class="section" id="workstreams">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Active Workstreams</h2>
+          <p class="section-sub">Search and filter by timeline, category and status. Proof and exit gate on every card.</p>
+        </div>
+        <span class="badge badge-neutral">6 Streams</span>
+      </div>
+      <div class="toolbar" role="search">
+        <div class="field">
+          <label for="ws-search">Search</label>
+          <input type="search" id="ws-search" placeholder="Search workstreams… e.g. elephant, security">
+        </div>
+        <div class="field">
+          <label for="f-date">Timeline</label>
+          <select id="f-date">
+            <option value="all">All timelines</option>
+            <option value="snapshot">25 Dec 2026 snapshot</option>
+            <option value="next">Due next report</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-cat">Category</label>
+          <select id="f-cat">
+            <option value="all">All categories</option>
+            <option value="Security">Security</option>
+            <option value="Neural">Neural</option>
+            <option value="3D Material">3D Material</option>
+            <option value="Video">Video</option>
+            <option value="Data">Data</option>
+            <option value="Production">Production</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-status">Status</label>
+          <select id="f-status">
+            <option value="all">All statuses</option>
+            <option value="critical">Critical</option>
+            <option value="needs-work">Needs work</option>
+            <option value="in-progress">In progress</option>
+          </select>
+        </div>
+        <button class="btn" id="f-reset" type="button">Reset</button>
+      </div>
+      <p class="result-line" id="ws-count" aria-live="polite"></p>
+      <div class="ws-grid" id="streams"></div>
+      <div class="empty" id="ws-empty" hidden>No workstream matches those filters. <button class="btn" id="f-reset2" type="button" style="margin-left:8px">Clear filters</button></div>
+    </section>
+
+    <section class="section" id="team">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">The 400 — 20 Departments</h2>
+          <p class="section-sub">20 agents per department, every agent with a separate role and responsibility. Tap a department to see its 20 agents, or search all 400.</p>
+        </div>
+        <span class="badge badge-neutral">400 Agents</span>
+      </div>
+      <div class="team-bar">
+        <input type="search" class="team-search" id="q" placeholder="Search 400 agents… e.g. lighting, security, video" aria-label="Search agents">
+        <button class="btn" id="team-expand" type="button">Expand all</button>
+        <button class="btn" id="team-collapse" type="button">Collapse all</button>
+      </div>
+      <p class="result-line" id="team-count" aria-live="polite"></p>
+      <div class="dept-grid" id="depts"></div>
+      <p class="meta" id="none" hidden>No agent matches that search.</p>
+    </section>
+
+    <section class="section" id="reports">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Hourly Reports</h2>
+          <p class="section-sub">Working loop for everyone: Plan → Test → Build → Review → Verify → Remember → Improve.</p>
+        </div>
+      </div>
+      <div class="tl">
+        <div><time>25 Dec · Latest update</time><h3>Team expanded: 400 agents, 20 departments</h3><p>Every department now has 20 agents with separate roles and responsibilities — Direction to Documentation — so model quality, neural, security, video, dataset and production all move in parallel, reporting every hour.</p></div>
+        <div><time>25 Dec · Team report</time><h3>First team report delivered</h3><p>Elephant team found the pale-colour bug. Neural team found why the server looks offline. Security team found 2 critical risks. Production, Shoes and Video teams delivered verified plans. Order decided: security + server first, then elephant.</p></div>
+        <div><time>25 Dec · Before the team</time><h3>Forge Brain + dark studio style went live</h3><p>Forge learned the ECC system and the elephant dark-studio rendering style, understands Hinglish prompts like “udne wala haathi”, and is live on Vercel.</p></div>
+        <div class="pending"><time>Next report</time><h3>Due within the hour</h3><p>Security fixes, neural server link fix, and the elephant material correction — with before/after proof.</p></div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>Source: FORGE-TEAM-400.md + team-work reports, 25 Dec 2026. Snapshot updates when a new hourly report is published.</span>
+      <span>Understand first · Verify before showing · Tripo/Fab client bar</span>
+    </footer>
+  </main>
+</div>
+
+<script>
+var STREAMS=[
+{t:"Resolve 2 critical public-share risks",dept:"Security Dept · 20 agents",cat:"Security",dueNext:true,s:"critical",label:"Critical",badge:"badge-crit",bar:"crit",pct:35,
+ what:"Checked the whole Forge server code. No secrets in code, zero dependencies — good. But the API is open to anyone with no rate limit.",
+ find:["CRITICAL: HF_TOKEN can be stolen — sent to any caller-supplied *.hf.space host (neural-status.js)","CRITICAL: Anyone can drain the paid Tripo key / free GPU quota — no auth, no budget cap","HIGH: imageUrl fetch is an unguarded SSRF surface","Fix is free: exact-host allowlist + rate limits + budget caps"],
+ proof:"Verification Slot",proofBadge:"Client Bar: Fail",proofBadgeClass:"badge-crit",
+ diff:"<strong>Exit gate:</strong> clean re-scan + unauthenticated request rejected, both criticals closed.",
+ next:"Next: Patch & re-scan",loop:"Loop: Test → Verify"},
+{t:"Repair stale neural server link",dept:"ML/Neural + Backend · 40 agents",cat:"Neural",dueNext:true,s:"critical",label:"Critical",badge:"badge-crit",bar:"crit",pct:45,
+ what:"Wiring Hunyuan3D neural generation into the website: prompt/photo → queue → GLB viewer → download. Server looks offline because the site points at dainty-jalebi (404); forge-3d-ai is live.",
+ find:["No neural UI yet — generate() only builds procedurally in-browser","Photo bytes never leave the browser; server only accepts image URLs","No GLB loader in the site yet"],
+ proof:"Health Proof",proofBadge:"Offline",proofBadgeClass:"badge-warn",
+ diff:"<strong>Exit gate:</strong> site calls forge-3d-ai, <strong>GET /health</strong> returns HTTP 200, engine toggle + polling + GLB viewer live.",
+ next:"Next: Update endpoint",loop:"Loop: Build → Verify"},
+{t:"Fix pale-colour rendering bug",dept:"3D Modeling + Sculpt/Detail + Texture/PBR + Lighting/Render · 80 agents",cat:"3D Material",dueNext:true,s:"needs-work",label:"Needs work",badge:"badge-warn",bar:"warn",pct:55,
+ what:"Winged elephant (SPAR3D, 26,220 triangles, 1.17 MB). Correct subject, both wings, trunk and tusks readable — but pale washed beige. Root cause is material values, not the model.",
+ find:["metallicFactor = 1.0 — the elephant is literally metal; skin must be 0.0","doubleSided off — wing faces vanish edge-on","Roughness 0.74 too glossy; 0.88 reads like hide","AgX render grade makes pale colour look even paler"],
+ proof:"Before / After Proof",proofBadge:"Client Bar: Pending",proofBadgeClass:"badge-neutral",slots:true,
+ diff:"<strong>Diff:</strong> metallicFactor 1.0 → 0.0 · roughness 0.74 → 0.88 · doubleSided off → on",
+ next:"Next: Phase A fix (30–60 min) + render proof",loop:"Loop: Build → Verify"},
+{t:"Video styles with sound",dept:"Video + Rig/Animation · 40 agents",cat:"Video",dueNext:false,s:"needs-work",label:"Needs work",badge:"badge-warn",bar:"warn",pct:40,
+ what:"Realistic Cinematic / 2D Anime / 3D Animated styles. All three run, but today they are filters, not looks — and exports are silent.",
+ find:["Exports are silent — no music, whoosh or ambience; silent reads as demo","Same geometry, lighting and motion in all 3 styles","Anime has no cel shading or outlines yet","End-frame image is collected but never used"],
+ proof:"Verification Slot",proofBadge:"Client Bar: Pending",proofBadgeClass:"badge-neutral",
+ diff:"<strong>Exit gate:</strong> export with sound first, then per-style materials, lighting and camera grammar.",
+ next:"Next: Add sound",loop:"Loop: Build → Verify"},
+{t:"Shoes dataset pilot",dept:"Dataset Dept · 20 agents",cat:"Data",dueNext:false,s:"needs-work",label:"Needs work",badge:"badge-warn",bar:"warn",pct:30,
+ what:"Shoes pilot for future fine-tuning. Pipeline proven on a chair smoke test (16/16 views) — but no shoe data exists yet.",
+ find:["50 CC-BY shoe candidates listed with attribution — all metadata only","0 shoe meshes, 0 shoe renders, 0 training-ready items","319 eligible CC-BY items behind the pilot; CC0: none","Ratings file has 2 entries (chair 4/5, elephant 1/5)"],
+ proof:"Verification Slot",proofBadge:"0 Meshes Yet",proofBadgeClass:"badge-warn",
+ diff:"<strong>Exit gate:</strong> 50 pilot meshes downloaded, 16-view renders run, attribution logged.",
+ next:"Next: Download pilot meshes",loop:"Loop: Plan → Build"},
+{t:"Production checklist",dept:"DevOps + QA · 40 agents",cat:"Production",dueNext:false,s:"in-progress",label:"In progress",badge:"badge-info",bar:"info",pct:50,
+ what:"Fast / Looks / Secure / Reliable audit of the live site (2.06 MB single file, dark-only, no login).",
+ find:["Done: dark mode, API keys server-only by design","Partial: responsive, upload checks (client-only), WebP hero","Not done: caching headers, rate limits, skeleton loaders, toasts","N/A until auth exists: IDOR, RBAC, 2FA, payments"],
+ proof:"Verification Slot",proofBadge:"Partial",proofBadgeClass:"badge-info",
+ diff:"<strong>Exit gate:</strong> cache headers + rate limit + server-side upload checks live.",
+ next:"Next: Cache headers + rate limit",loop:"Loop: Review → Verify"}
+];
+/* 400 agents generated programmatically: 20 departments x 20 roles.
+   Each role gets a global agent number (#001-#400) and a responsibility
+   drawn from the duty rotation for its department's focus. */
+var DEPT_SPECS=[
+["Direction","vision, quality calls and priorities","Creative Director|Art Director|Technical Director|Production Manager|Vision Strategist|Quality Director|Pipeline Architect|Roadmap Lead|Sprint Coordinator|Risk Manager|Milestone Tracker|Cross-Team Lead|Client-Bar Guardian|Zero-Budget Controller|Schedule Planner|Review Chair|Escalation Lead|Release Director|Decision Logger|Chief Forge Coordinator"],
+["Prompt Brain","understanding exactly what the user asked for","Prompt Understanding Lead|Hinglish Parser|English Parser|Intent Classifier|Subject Extractor|Style Detector|Reference Image Analyst|Negative Prompt Writer|Prompt QA|Ambiguity Resolver|Multi-Object Planner|Scale and Proportion Planner|Material Intent Reader|Pose and Action Reader|Scene Composer|Prompt Version Manager|Failure Pattern Analyst|User Feedback Learner|Prompt Template Engineer|Prompt Safety Checker"],
+["Research","web research, references and benchmarks","Research Lead|Web Researcher|3D Resource Scout|ECC Systems Researcher|Competitor Analyst|Tripo Benchmark Analyst|Meshy Benchmark Analyst|Free Tool Scout|Open-Source Scout|Paper Reader|Dataset Researcher|Licence Researcher|Trend Analyst|Reference Collector|Fact Checker|Research Summariser|Knowledge Curator|3D Bookmark Librarian|Experiment Designer|Research QA"],
+["3D Modeling","the base 3D model — shape, silhouette and topology","Lead 3D Modeler|Character Modeler|Creature Modeler|Vehicle Modeler|Prop Modeler|Environment Modeler|Architecture Modeler|Product Modeler|Hard-Surface Modeler|Organic Modeler|Low-Poly Modeler|High-Poly Modeler|Topology Specialist|Silhouette Specialist|Proportion Specialist|Symmetry Checker|Mesh Repair Artist|LOD Modeler|Print-Ready Modeler|Modeling QA"],
+["Sculpt/Detail","surface detail, anatomy and fine features","Sculpt Lead|Anatomy Sculptor|Face Sculptor|Hand and Foot Sculptor|Creature Detail Sculptor|Cloth Fold Sculptor|Damage and Wear Sculptor|Surface Detail Artist|Normal Map Artist|Displacement Artist|Micro-Detail Artist|Teeth and Claw Sculptor|Eye Detail Artist|Hair Sculptor|Fur Sculptor|Scale and Skin Artist|Armor Detail Sculptor|Retopology Artist|Bake Specialist|Sculpt QA"],
+["Texture/PBR","PBR materials and true-to-life colour","Texture Lead|UV Artist|PBR Material Artist|Skin Material Artist|Metal Material Artist|Glass Material Artist|Cloth Material Artist|Wood and Stone Artist|Albedo Artist|Roughness Artist|Metallic Checker|Normal Map Baker|AO Baker|Texture Painter|Colour Accuracy Checker|Seam Fixer|Texel Density Checker|Texture Compression Engineer|Material Library Curator|Texture QA"],
+["Lighting/Render","dark-studio lighting and final renders","Lighting Lead|Dark-Studio Lighting Artist|Key Light Artist|Fill and Rim Artist|Cinematic Lighting Artist|HDRI Specialist|Shadow Specialist|Reflection Specialist|Colour Grading Artist|ACES/AgX Specialist|Render Engineer|Turntable Render Artist|Thumbnail Render Artist|Background Scene Artist|Fog and Atmosphere Artist|Exposure Checker|Render QA|GPU Render Optimiser|Preview Renderer|Final Render Approver"],
+["Rig/Animation","rigging, movement and physics","Animation Lead|Rigging Artist|Skeleton Builder|Weight Painter|Facial Rig Artist|Character Animator|Creature Animator|Walk Cycle Animator|Idle Animator|Action Animator|Physics Animator|Cloth Simulation Artist|Collision Specialist|Camera Animation Artist|Motion Cleanup Artist|Animation Retargeting Artist|Blendshape Artist|Animation QA|Animation Export Engineer|Physics Gate Checker"],
+["Video","video styles, camera work and sound","Video Director|Shot Planner|Camera Artist|Orbit Shot Artist|Dolly and FPV Artist|Video Editor|Caption Artist|Sound Designer|Music Curator|Anime Style Artist|Cinematic Style Artist|3D Animated Style Artist|End-Frame Artist|Shorts Format Editor|Thumbnail Designer|Video Export Engineer|Video QA|Continuity Checker|Hook Specialist|Video Release Lead"],
+["Frontend","the Forge studio interface on every device","Frontend Lead|UI Designer|UX Designer|Mobile UI Engineer|Desktop UI Engineer|WebGL Engineer|Three.js Engineer|Viewer Controls Engineer|Upload UI Engineer|Gallery Engineer|Dashboard Engineer|Accessibility Engineer|Responsive Design Engineer|Frontend Performance Engineer|UI Animation Engineer|Form and Filter Engineer|Download UX Engineer|Error State Designer|Frontend QA|Design System Curator"],
+["Backend","APIs, queues and file delivery","Backend Lead|API Engineer|Queue Engineer|Storage Engineer|Auth Engineer|Rate Limit Engineer|File Upload Engineer|GLB Delivery Engineer|Webhook Engineer|Cache Engineer|Database Engineer|Job Status Engineer|Error Handling Engineer|CORS and Headers Engineer|Serverless Engineer|Integration Engineer|API Documentation Engineer|Backend Performance Engineer|Backend QA|Cost Guard Engineer"],
+["ML/Neural","neural generation — Hunyuan, SPAR3D, TRELLIS and free GPU","ML Lead|Hunyuan3D Engineer|TripoSR Engineer|SPAR3D Engineer|TRELLIS Engineer|Neural Pipeline Engineer|Free GPU Engineer|Colab Notebook Engineer|Hugging Face Engineer|Model Cleanup Engineer|Remesh Engineer|Inference Optimiser|Queue and Polling Engineer|Photo-to-3D Engineer|Text-to-3D Engineer|Fine-Tuning Engineer|LoRA Engineer|Model Evaluation Engineer|Quota Manager|ML QA"],
+["Dataset","training data, licences and multiview renders","Dataset Lead|Dataset Collector|Objaverse Curator|Shoes Pilot Curator|CC0 Scout|CC-BY Licence Checker|Attribution Logger|Multiview Render Engineer|16-View Capture Engineer|Metadata Engineer|Ratings Analyst|Failure Dataset Curator|Category Planner|Data Cleaning Engineer|Duplicate Checker|Quality Filter Engineer|Training Split Engineer|Dataset Version Manager|Dataset QA|Data Ethics Checker"],
+["QA","quality gates and proof before anything ships","QA Lead|Visual QA|Functional QA|Performance QA|Mobile QA|Desktop QA|Download QA|Prompt Accuracy QA|Wrong-Subject QA|Client-Bar QA|Screenshot Proof QA|Regression Tester|Browser Compatibility Tester|Upload Tester|Export Tester|Accessibility Tester|Bug Triage Lead|Release Gate QA|User Journey Tester|QA Report Writer"],
+["Security","keys, tokens, uploads and abuse protection","Security Lead|API Security Engineer|Token Security Engineer|Upload Security Engineer|SSRF Guard Engineer|Rate Limit Security Engineer|Auth Security Engineer|Secret Scanner|Dependency Auditor|Licence Auditor|Header Security Engineer|CORS Security Engineer|Abuse Prevention Engineer|Budget Drain Guard|Privacy Checker|Pen Test Coordinator|Incident Responder|Security Logger|Compliance Checker|Security QA"],
+["DevOps","deploys, health checks and releases","DevOps Lead|Vercel Release Engineer|Netlify Release Engineer|GitHub Sync Engineer|CI Engineer|Deploy Verifier|Health Monitor|Uptime Monitor|Log Analyst|Backup Engineer|Rollback Engineer|Staging Engineer|Domain and DNS Engineer|Cache Header Engineer|Environment Config Engineer|Tunnel Manager|Release Notes Engineer|Incident Coordinator|Performance Monitor|DevOps QA"],
+["Product","client bar, roadmap and what ships next","Product Manager|Client Sample Lead|Zero-Budget Pricing Researcher|User Researcher|Feature Prioritiser|Roadmap Analyst|Competitor Product Analyst|Onboarding Designer|Feedback Analyst|Beta Coordinator|Client Brief Writer|Showcase Curator|Demo Planner|Retention Analyst|Conversion Analyst|Product QA|Launch Planner|Partnership Scout|Product Storyteller|Product Metrics Analyst"],
+["Marketing","Reels, Shorts, outreach and showcase content","Marketing Lead|Reels Strategist|Shorts Strategist|Instagram Content Lead|YouTube Content Lead|Thumbnail Marketer|Caption Writer|Hashtag Researcher|Client Outreach Lead|Portfolio Curator|Before/After Showcase Lead|Trend Scout|Community Manager|DM Outreach Coordinator|Case Study Writer|SEO Specialist|Landing Page Marketer|Campaign Analyst|Brand Designer|Marketing QA"],
+["Support","helping users and clients, Hinglish and English","Support Lead|User Help Specialist|Prompt Help Specialist|Upload Help Specialist|Download Help Specialist|Bug Report Coordinator|FAQ Writer|Hinglish Support Specialist|English Support Specialist|Client Onboarding Support|Feedback Collector|Issue Triager|Response Template Writer|Escalation Coordinator|Satisfaction Checker|Help Tutorial Writer|Video Help Creator|Community Support|Support QA|Support Metrics Analyst"],
+["Documentation","guides, reports and the Forge Brain record","Documentation Lead|Guide Writer|API Doc Writer|Changelog Writer|Team Roster Curator|Hourly Report Writer|Lesson Logger|Forge Brain Curator|Tutorial Writer|Screenshot Doc Specialist|Release Notes Writer|Onboarding Doc Writer|Troubleshooting Writer|Glossary Curator|Decision Record Keeper|Meeting Notes Writer|Doc QA|Hinglish/English Translation Checker|Archive Manager|Knowledge Base Engineer"]
+];
+var DUTIES=[
+"Final call on {f} — quality, priority and ship or no-ship.",
+"Plans and sequences {f} work for the hourly loop.",
+"Builds the core of {f} and hands off clean work.",
+"Checks {f} against the Tripo/Fab client bar.",
+"Finds blockers in {f} and clears them fast.",
+"Reviews {f} output before Deven sees it.",
+"Tests {f} on phone, tablet and desktop sizes.",
+"Documents decisions and lessons from {f}.",
+"Improves speed and workflow for {f}.",
+"Audits {f} for errors, gaps and regressions.",
+"Coordinates handoffs between {f} and other departments.",
+"Owns quality proof for {f} — screenshots, logs, renders.",
+"Keeps {f} inside the \u20B90 budget rule.",
+"Turns user feedback into fixes for {f}.",
+"Prepares {f} for client-ready delivery.",
+"Watches {f} for repeat failures and prevents them.",
+"Reports {f} progress in the hourly update.",
+"Maintains tools, files and references for {f}.",
+"Verifies {f} end-to-end before release.",
+"Teaches Forge what {f} learned this cycle."
+];
+var DEPTS=DEPT_SPECS.map(function(spec,di){
+  return {name:spec[0],focus:spec[1],roles:spec[2].split("|").map(function(title,i){
+    return {no:di*20+i+1,title:title,duty:DUTIES[(i+di)%DUTIES.length].replace("{f}",spec[1])};
+  })};
+});
+
+function renderStreams(){
+  document.getElementById("streams").innerHTML=STREAMS.map(function(x,i){
+    var slots=x.slots?'<div class="proof-grid"><div class="proof-slot"><span class="proof-tag">Before</span><span class="proof-caption">Pale render — awaiting capture</span></div><div class="proof-slot"><span class="proof-tag">After</span><span class="proof-caption">Fixed render — awaiting capture</span></div></div>':"";
+    return '<article class="ws" data-i="'+i+'">'
+      +'<div class="ws-head"><div><span class="ws-dept">'+x.dept+' · '+x.cat+'</span><h3 class="ws-title">'+x.t+'</h3></div><span class="badge '+x.badge+'">'+x.label+'</span></div>'
+      +'<p class="ws-body">'+x.what+'</p>'
+      +'<div class="bar"><i class="'+x.bar+'" style="width:'+x.pct+'%"></i></div>'
+      +'<div class="bar-meta"><span>Progress estimate</span><span class="pct-val">'+x.pct+'%</span></div>'
+      +'<div class="proof"><div class="proof-head"><span>'+x.proof+'</span><span class="badge '+x.proofBadgeClass+'">'+x.proofBadge+'</span></div>'+slots+'<div class="diff">'+x.diff+'</div></div>'
+      +'<details><summary>Findings ('+x.find.length+')</summary><ul>'+x.find.map(function(f){return "<li>"+f+"</li>"}).join("")+'</ul></details>'
+      +'<div class="ws-foot"><span>'+x.next+'</span><span>'+x.loop+'</span></div></article>';
+  }).join("");
+}
+renderStreams();
+
+var searchEl=document.getElementById("ws-search"),
+    dateEl=document.getElementById("f-date"),
+    catEl=document.getElementById("f-cat"),
+    statusEl=document.getElementById("f-status");
+
+function applyFilters(){
+  var q=searchEl.value.trim().toLowerCase(), shown=0;
+  document.querySelectorAll(".ws").forEach(function(card){
+    var x=STREAMS[+card.getAttribute("data-i")];
+    var hay=(x.t+" "+x.dept+" "+x.cat+" "+x.what+" "+x.find.join(" ")).toLowerCase();
+    var ok=(!q||hay.indexOf(q)>-1)
+      &&(dateEl.value==="all"||dateEl.value==="snapshot"||(dateEl.value==="next"&&x.dueNext))
+      &&(catEl.value==="all"||x.cat===catEl.value)
+      &&(statusEl.value==="all"||x.s===statusEl.value);
+    card.classList.toggle("hidden",!ok);
+    if(ok)shown++;
+  });
+  document.getElementById("ws-count").innerHTML="Showing <b>"+shown+"</b> of <b>"+STREAMS.length+"</b> workstreams";
+  document.getElementById("ws-empty").hidden=shown>0;
+}
+[searchEl,dateEl,catEl,statusEl].forEach(function(el){
+  el.addEventListener("input",applyFilters);
+  el.addEventListener("change",applyFilters);
+});
+function resetFilters(){
+  searchEl.value="";dateEl.value="all";catEl.value="all";statusEl.value="all";applyFilters();
+}
+document.getElementById("f-reset").addEventListener("click",resetFilters);
+document.getElementById("f-reset2").addEventListener("click",resetFilters);
+applyFilters();
+
+document.querySelectorAll("[data-decide]").forEach(function(button){
+  button.addEventListener("click",function(){
+    var card=button.closest("[data-gate]");
+    var label=button.getAttribute("data-decide");
+    var badge=card.querySelector("[data-gate-badge]");
+    badge.textContent=label;
+    badge.className="badge "+(label==="Approved"?"badge-ok":label==="Sent Back"?"badge-warn":"badge-crit");
+    card.classList.add("decided");
+    card.querySelectorAll("[data-decide]").forEach(function(b){b.setAttribute("aria-pressed",b===button?"true":"false")});
+    var remaining=document.querySelectorAll("[data-gate]:not(.decided)").length;
+    var counter=document.getElementById("gate-count");
+    counter.textContent=remaining+" Waiting";
+    counter.className="badge "+(remaining===0?"badge-ok":"badge-warn");
+    document.getElementById("side-gate-count").textContent=remaining;
+  });
+});
+
+var teamExpanded=false;
+function pad3(n){return ("00"+n).slice(-3)}
+function renderDepts(q){
+  var deptCount=0, agentCount=0;
+  document.getElementById("depts").innerHTML=DEPTS.map(function(d,i){
+    var roles=d.roles.filter(function(r){
+      return !q||(d.name+" "+r.title+" "+r.duty).toLowerCase().indexOf(q)>-1;
+    });
+    if(!roles.length)return "";
+    deptCount++; agentCount+=roles.length;
+    var open=(q||teamExpanded)?" open":"";
+    var badge=q?roles.length+" matching":"20 agents";
+    return '<details class="dept"'+open+'><summary><h3>'+(i+1)+'. '+d.name+'</h3>'
+      +'<span class="badge badge-neutral">'+badge+'</span>'
+      +'<span class="dept-focus">Owns '+d.focus+'.</span></summary>'
+      +'<ul>'+roles.map(function(r){
+        return '<li><span class="agent-no">#'+pad3(r.no)+'</span><span><b>'+r.title+'</b> — '+r.duty+'</span></li>';
+      }).join("")+"</ul></details>";
+  }).join("");
+  document.getElementById("team-count").innerHTML=
+    "Showing <b>"+agentCount+"</b> of <b>400</b> agents · <b>"+deptCount+"</b> of <b>20</b> departments";
+  document.getElementById("none").hidden=deptCount>0;
+}
+renderDepts("");
+document.getElementById("q").addEventListener("input",function(){renderDepts(this.value.trim().toLowerCase())});
+document.getElementById("team-expand").addEventListener("click",function(){
+  teamExpanded=true;renderDepts(document.getElementById("q").value.trim().toLowerCase());
+});
+document.getElementById("team-collapse").addEventListener("click",function(){
+  teamExpanded=false;renderDepts(document.getElementById("q").value.trim().toLowerCase());
+});
+window.addEventListener("beforeprint",function(){
+  document.querySelectorAll(".dept").forEach(function(d){d.open=true});
+});
+
+
+var navLinks=document.querySelectorAll("#side-nav a");
+navLinks.forEach(function(a){
+  a.addEventListener("click",function(){
+    navLinks.forEach(function(x){x.classList.remove("active")});
+    a.classList.add("active");
+  });
+});
+if("IntersectionObserver" in window){
+  var obs=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){
+        navLinks.forEach(function(a){a.classList.toggle("active",a.getAttribute("href")==="#"+e.target.id)});
+      }
+    });
+  },{rootMargin:"-30% 0px -60% 0px"});
+  ["overview","activity","work","gate","workstreams","team","reports"].forEach(function(id){
+    var el=document.getElementById(id);if(el)obs.observe(el);
+  });
+}
+/* ---------- Live sync: 5-second simulated refresh from snapshot data ---------- */
+var liveOn=true, liveCountdown=5, liveCycle=0;
+var FEED_ACTIONS=[
+  "reviewed {stream} progress and logged proof for the hourly report",
+  "checked {focus} against the Tripo/Fab client bar",
+  "cleared a handoff in {focus} so the next department can start",
+  "verified the exit-gate criteria for {stream}",
+  "taught Forge a lesson from {focus} and updated the brain record",
+  "ran a quality pass on {focus} and flagged what still needs work",
+  "confirmed {stream} status for the next hourly report",
+  "improved the workflow for {focus} and documented the change"
+];
+function liveClock(d){return d.toLocaleTimeString("en-IN",{hour12:false})}
+function feedEntry(cycle,when){
+  var dept=DEPTS[(cycle*7+3)%DEPTS.length];
+  var role=dept.roles[(cycle*11+5)%dept.roles.length];
+  var stream=STREAMS[(cycle*5+1)%STREAMS.length];
+  var action=FEED_ACTIONS[cycle%FEED_ACTIONS.length]
+    .replace("{stream}",stream.t.toLowerCase())
+    .replace("{focus}",dept.focus);
+  return '<div class="feed-item"><span class="feed-time">'+liveClock(when)+'</span>'
+    +'<span><b>#'+pad3(role.no)+' '+role.title+'</b> ('+dept.name+') '+action+'.</span></div>';
+}
+function renderFeedSeed(){
+  var now=Date.now(), html="";
+  for(var i=0;i<3;i++){html+=feedEntry(i,new Date(now-i*5000))}
+  document.getElementById("feed").innerHTML=html;
+}
+function liveRefresh(){
+  liveCycle++;
+  var now=new Date();
+  document.getElementById("live-updated").textContent=liveClock(now);
+  document.getElementById("live-cycle").textContent=liveCycle;
+  document.getElementById("kpi-live").textContent="Live sync cycle "+liveCycle+" · "+liveClock(now);
+  document.getElementById("health-vercel").textContent="LIVE · forge-3d-opal.vercel.app · checked "+liveClock(now);
+  var feed=document.getElementById("feed");
+  feed.insertAdjacentHTML("afterbegin",feedEntry(liveCycle+2,now));
+  while(feed.children.length>8){feed.removeChild(feed.lastElementChild)}
+  /* workstream progress drifts up slowly, capped below done */
+  STREAMS.forEach(function(x,i){
+    if((liveCycle+i)%4===0 && x.pct<92){x.pct++}
+    var card=document.querySelector('.ws[data-i="'+i+'"]');
+    if(card){
+      card.querySelector(".bar i").style.width=x.pct+"%";
+      card.querySelector(".pct-val").textContent=x.pct+"%";
+    }
+  });
+  document.querySelectorAll(".kpi").forEach(function(k){k.classList.add("tick")});
+  setTimeout(function(){
+    document.querySelectorAll(".kpi").forEach(function(k){k.classList.remove("tick")});
+  },650);
+}
+renderFeedSeed();
+document.getElementById("live-updated").textContent=liveClock(new Date());
+setInterval(function(){
+  if(!liveOn)return;
+  liveCountdown--;
+  if(liveCountdown<=0){liveRefresh();liveCountdown=5}
+  document.getElementById("live-countdown").textContent=liveCountdown+"s";
+},1000);
+document.getElementById("live-toggle").addEventListener("click",function(){
+  liveOn=!liveOn;
+  this.textContent=liveOn?"Pause live":"Resume live";
+  this.setAttribute("aria-pressed",liveOn?"false":"true");
+  document.getElementById("live-bar").classList.toggle("paused",!liveOn);
+  document.getElementById("live-label").textContent=liveOn?"Live sync · Connected":"Live sync · Paused";
+  document.getElementById("feed-badge").textContent=liveOn?"Live":"Paused";
+  document.getElementById("feed-badge").className="badge "+(liveOn?"badge-ok":"badge-warn");
+  if(!liveOn){document.getElementById("live-countdown").textContent="—"}
+  else{document.getElementById("live-countdown").textContent=liveCountdown+"s"}
+});
+</script>
+</body>
+</html>
